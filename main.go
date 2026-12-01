@@ -11,12 +11,9 @@ import (
 	"io"
 
 	"github.com/gorilla/websocket"
-)
+	"github.com/tigusigalpa/okx-go"
 
-const (
-	writeWait = 1 * time.Second
-	holdWait  = 30 * time.Second //Im not server
-	pingSpit  = (holdWait * 9) / 10
+	"okxTrance/internal/constants"
 )
 
 var upgrader = websocket.Upgrader{
@@ -31,25 +28,26 @@ type flag struct {
 	value string
 }
 type URlInfo struct {
-	base string
-	path string
-	flags []flag
+	wayType int
 	*url.URL
-	reqJSON string
 }
 
-func create_URLInfo(base string, path string, flags []flag) URlInfo {
-	urlTmp := URlInfo{base:base, path:path, flags:flags}
+func create_URLInfo(T int, apiPath string) (URlInfo, error) {
+	U, err := url.Parse(apiPath)
+	if err != nil {
+		return nil,err
+	} 
+	urlTmp := URlInfo{T,U}
 	if u, err := urlTmp.generate(); err != nil {
 		log.Panic(err)
 	} else {
 		urlTmp.URL = u
 	}
-	fmt.Println("create")
+	fmt.Println("create urlInfo", urlTmp.URL)
 	return urlTmp
 }
 
-func (U URlInfo) generate() (*url.URL, error) {
+func generate(base string) (*url.URL, error) {
 	str := fmt.Sprint(U.base, U.path)
 	for i, v := range U.flags {
 		if i == 0 {
@@ -195,18 +193,27 @@ func main() {
 	// path := "candles"
 	// flag := []urlFlag{{"instId","ETH-USDT-SWAP"}}
 	okx_candle:=create_URLInfo(
-		"https://www.okx.com:443/api/v5","/market/candles",
+		"https://openapi.okx.com:443/api/v5","/market/candles",
 		[]flag{
 			{"instId","ETH-USDT-SWAP"},
 			{"bar","1m"},
 			{"after", fmt.Sprint(time.Now().Unix())},
 		},
 	)
+	okx_pay:=create_URLInfo(
+		"https://openapi.okx.com:443/api/v5","/market/candles",
+		[]flag{
+			{"instId","ETH-USDT-SWAP"},
+			{"bar","1m"},
+			{"after", fmt.Sprint(time.Now().Unix())},
+		},
+	)
+	okx_pay=okx_pay
 
 	for {
 		if err := okx_candle.restCall(); err != nil {
 			fmt.Println(err)
-			time.Sleep(1*time.Second)
+			time.Sleep(5*time.Second)
 			continue
 		}
 		time.Sleep(1*time.Second)
