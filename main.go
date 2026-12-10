@@ -8,11 +8,11 @@ import (
 	// "strings"
 	// "time"
 
-	"github.com/tigusigalpa/okx-go"
+	// "github.com/tigusigalpa/okx-go"
 	// "github.com/tigusigalpa/okx-go/models"
 	//
 	// "okxTrance/internal/env"
-	"okxTrance/internal/okxapi"
+	// "okxTrance/internal/okxapi"
 )
 
 // var WSclients []okx.WSClient

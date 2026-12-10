@@ -55,3 +55,18 @@ func (c *WSConn) NewSubchan(channel string,args map[string]interface{}) error {
 	}
 	return nil
 }
+
+func (c *WSConn) DisSubchan(channel string) error {
+	ws := c.ws
+	ctx := c.ctx 
+	stream, err := ws.Unsubscribe()Subscribe(ctx,channel,args)
+	if err != nil {
+		return err
+	}
+	if c.streams == nil {
+		c.streams = &[]<-chan []byte{stream}
+	} else {
+		*c.streams = append(*c.streams, stream)
+	}
+	return nil
+}
