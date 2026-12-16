@@ -1,2 +1,8 @@
 *.out
+*.log
+*.bak
+
 .env
+.env.local
+
+okxTrance
